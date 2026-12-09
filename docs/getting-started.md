@@ -107,7 +107,7 @@ MenuItem(name="home", view_name="home")
 MenuItem(name="separator", extra_context={"is_separator": True})
 ```
 
-**Parent**: Has children, no URL
+**Parent**: Has children. With no URL it is only a heading for them. With a URL it is a link as well.
 
 ```python
 MenuItem(
@@ -119,8 +119,8 @@ MenuItem(
 )
 ```
 
-:::{important}
-A MenuItem cannot have both a URL and children - it must be one or the other.
+:::{note}
+A parent can be a link too: give it a `view_name` or `url` along with its `children`. It stays visible when all its children are hidden, and it is selected on its own page and on any page under it.
 :::
 
 ## URL Resolution

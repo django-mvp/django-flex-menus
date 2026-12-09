@@ -37,8 +37,8 @@ class MyRenderer(BaseRenderer):
 
 - Keys are depth levels (0, 1, 2, ...) or `"default"`
 - Values are dicts with `"parent"`, `"leaf"`, or `"default"` keys
-- `"parent"` = items with children
-- `"leaf"` = items without children
+- `"parent"` = items with visible children
+- `"leaf"` = items without visible children, including a link whose children are all hidden
 - `"default"` = fallback for both types
 
 ## Depth-based Templates

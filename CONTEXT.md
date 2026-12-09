@@ -9,7 +9,7 @@ A complete, named menu tree. Defined once in code (e.g., `menus.py`) and later r
 _Avoid_: menu tree, navigation, navbar
 
 **Item**:
-A leaf node in a Menu tree. An Item is one of three kinds: Link, Action, or Decoration. An Item cannot have children — if it has children, it is a Group, not an Item.
+A leaf node in a Menu tree. An Item is one of three kinds: Link, Action, or Decoration. An Item has no children — if it has children, it is a Group, not an Item.
 _Avoid_: MenuItem (implementation term), nav item, link, button
 
 **Link**:
@@ -17,7 +17,7 @@ An Item with a URL that produces an `<a>` tag with an `href` attribute. Can be *
 _Avoid_: anchor, href, clickable, button
 
 **Group**:
-Any parent node in a Menu tree. Implicit — not a class users instantiate directly. Any Item with children is conceptually a Group. Never produces an `<a>` tag itself — only its descendants do.
+Any parent node in a Menu tree. Implicit — not a class users instantiate directly. Any Item with children is conceptually a Group. A Group with no URL never produces an `<a>` tag itself — only its descendants do. A Group may also be a Link, which gives it a page of its own as well as its children.
 _Avoid_: container, parent, folder, section
 
 **Action**:

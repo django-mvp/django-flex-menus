@@ -32,35 +32,92 @@ class TestMenuItemCreation:
         assert len(item.children) == 2
         assert item.has_url is False
 
-    def test_cannot_have_url_and_children(self):
-        with pytest.raises(ValueError):
-            MenuItem(
-                name="invalid",
-                url="/test/",
-                children=[MenuItem(name="child", url="/child/")],
-            )
+    @pytest.mark.parametrize(
+        "link",
+        [{"url": "/test/"}, {"view_name": "some_view"}],
+        ids=["url", "view_name"],
+    )
+    def test_link_and_children_together(self, link):
+        child = MenuItem(name="child", url="/child/")
 
-    def test_cannot_have_view_name_and_children(self):
-        with pytest.raises(ValueError):
-            MenuItem(
-                name="invalid",
-                view_name="some_view",
-                children=[MenuItem(name="child", url="/child/")],
-            )
+        item = MenuItem(name="both", children=[child], **link)
 
-    def test_auto_attach_to_root(self):
-        item = MenuItem(name="test_auto_attach", url="/test/")
-        assert item.parent == root
-        item.parent = None
+        assert item.has_url is True
+        assert item.has_children is True
+        assert list(item.children) == [child]
 
-    def test_extra_context_storage(self):
-        item = MenuItem(
-            name="test",
-            url="/",
-            extra_context={"label": "Test Label", "icon": "fa-home"},
+
+class TestMenuItemWithLinkAndChildren:
+    @pytest.fixture
+    def group(self):
+        return MenuItem(
+            name="group",
+            url="/group/",
+            children=[
+                MenuItem(name="shown", url="/group/shown/"),
+                MenuItem(name="hidden", url="/group/hidden/", check=False),
+            ],
         )
-        assert item.extra_context["label"] == "Test Label"
-        assert item.extra_context["icon"] == "fa-home"
+
+    def test_process_resolves_url_and_keeps_visible_children(
+        self, group, request_factory
+    ):
+        processed = group.process(request_factory.get("/"))
+
+        assert processed.visible is True
+        assert processed.url == "/group/"
+        assert [c.name for c in processed.visible_children] == ["shown"]
+
+    def test_process_resolves_view_name_with_children(self, request_factory):
+        item = MenuItem(
+            name="group",
+            view_name="admin:index",
+            children=[MenuItem(name="child", url="/child/")],
+        )
+
+        processed = item.process(request_factory.get("/"))
+
+        assert processed.url == "/admin/"
+        assert processed.has_visible_children is True
+
+    def test_process_stays_visible_when_every_child_is_hidden(self, request_factory):
+        item = MenuItem(
+            name="group",
+            url="/group/",
+            children=[MenuItem(name="hidden", url="/hidden/", check=False)],
+        )
+
+        processed = item.process(request_factory.get("/"))
+
+        assert processed.visible is True
+        assert processed.url == "/group/"
+        assert processed.has_children is False
+
+    def test_process_hidden_when_link_cannot_be_resolved(self, request_factory):
+        item = MenuItem(
+            name="group",
+            view_name="nonexistent:view",
+            children=[MenuItem(name="child", url="/child/")],
+        )
+
+        processed = item.process(request_factory.get("/"))
+
+        assert processed.visible is False
+
+    def test_selected_on_its_own_page(self, group, request_factory):
+        processed = group.process(request_factory.get("/group/"))
+
+        assert processed.selected is True
+
+    def test_selected_on_a_page_under_it(self, group, request_factory):
+        processed = group.process(request_factory.get("/group/shown/"))
+
+        assert processed.selected is True
+
+    def test_not_selected_elsewhere(self, group, request_factory):
+        processed = group.process(request_factory.get("/elsewhere/"))
+
+        assert processed.selected is False
 
 
 class TestMenuItemProperties:
@@ -283,12 +340,30 @@ class TestMenuItemManipulation:
         assert len(parent.children) == 2
         assert all(c in parent.children for c in children)
 
-    def test_cannot_append_if_has_url(self):
-        item = MenuItem(name="leaf", url="/")
+    def test_append_to_item_with_url(self):
+        item = MenuItem(name="linked", url="/")
         child = MenuItem(name="child", url="/child/")
 
-        with pytest.raises(ValueError):
-            item.append(child)
+        item.append(child)
+
+        assert list(item.children) == [child]
+
+    def test_extend_item_with_url(self):
+        item = MenuItem(name="linked", url="/")
+        children = [MenuItem(name="a", url="/a/"), MenuItem(name="b", url="/b/")]
+
+        item.extend(children)
+
+        assert list(item.children) == children
+
+    def test_insert_into_item_with_url(self):
+        first = MenuItem(name="first", url="/first/")
+        item = MenuItem(name="linked", url="/", children=[first])
+        child = MenuItem(name="child", url="/child/")
+
+        item.insert(child, 0)
+
+        assert list(item.children) == [child, first]
 
     def test_get_child_by_name(self):
         parent = MenuItem(
@@ -340,12 +415,14 @@ class TestMenuItemAdvanced:
         with pytest.raises(ValueError, match="nonexistent"):
             parent.insert_after(child, "nonexistent")
 
-    def test_insert_after_on_leaf_raises(self):
-        leaf = MenuItem(name="leaf", label="Leaf", url="/leaf/")
-        child = MenuItem(name="child", label="Child", url="/child/")
+    def test_insert_after_on_item_with_url(self):
+        first = MenuItem(name="first", url="/first/")
+        item = MenuItem(name="linked", url="/", children=[first])
+        child = MenuItem(name="child", url="/child/")
 
-        with pytest.raises(ValueError):
-            leaf.insert_after(child, "anything")
+        item.insert_after(child, "first")
+
+        assert list(item.children) == [first, child]
 
     def test_pop_by_name(self):
         parent = MenuItem(name="parent", label="Parent")

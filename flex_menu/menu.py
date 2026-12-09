@@ -1,4 +1,8 @@
-"""Menu and MenuItem, the tree that menus are declared with."""
+"""Menu and MenuItem, the tree that menus are declared with.
+
+An item can be a link, a container of children, both, or neither: a link and
+children on the same item are allowed.
+"""
 
 import logging
 from collections.abc import Callable
@@ -39,12 +43,15 @@ _NO_PARENT = _NoParentType()
 
 
 class MenuItem(Node):
-    """A menu item that is a clickable link, a container, or a non-clickable item.
+    """A menu item that is a link, a container, both, or a non-clickable item.
 
     A MenuItem is a clickable link (has ``url``/``view_name``), a
-    container/parent (has children), or a non-clickable item (headers,
-    dividers). It cannot have both a URL and children - it must be either a
-    link OR a container, not both.
+    container/parent (has children), a link that is also a container, or a
+    non-clickable item (headers, dividers). A link that is also a container
+    resolves its URL like any other link and processes its children like any
+    other container. It stays visible when all its children are hidden, since
+    its link still has somewhere to go. An item with no link of its own is
+    hidden when it has no visible children.
 
     Args:
         name: Unique identifier for this menu item.
@@ -62,9 +69,6 @@ class MenuItem(Node):
 
     Attributes:
         request: The current request, set on the copy ``process()`` returns.
-
-    Raises:
-        ValueError: If both URL/view_name and children are provided.
     """
 
     request: WSGIRequest | None
@@ -84,13 +88,6 @@ class MenuItem(Node):
         extra_context: dict | None = None,
         **kwargs,
     ):
-        if (view_name or url) and children:
-            raise ValueError(
-                f"MenuItem '{name}' cannot have both a URL/view_name and children. "
-                f"Menu items must be EITHER a link OR a container, not both. "
-                f"If you need a clickable item in a dropdown, add it as the first child."
-            )
-
         if parent is None:
             parent = root
         elif parent is _NO_PARENT:
@@ -171,15 +168,7 @@ class MenuItem(Node):
 
         Args:
             child: The child menu item to append.
-
-        Raises:
-            ValueError: If this item has a URL (cannot have both URL and children).
         """
-        if self.has_url:
-            raise ValueError(
-                f"MenuItem '{self.name}' has a URL and cannot have children. "
-                f"Menu items must be EITHER a link OR a container, not both."
-            )
         child.parent = self  # type: ignore[has-type]
 
     def extend(self, children: list["MenuItem"]) -> None:
@@ -187,15 +176,7 @@ class MenuItem(Node):
 
         Args:
             children: List of child menu items to append.
-
-        Raises:
-            ValueError: If this item has a URL (cannot have both URL and children).
         """
-        if self.has_url:
-            raise ValueError(
-                f"MenuItem '{self.name}' has a URL and cannot have children. "
-                f"Menu items must be EITHER a link OR a container, not both."
-            )
         for child in children:
             child.parent = self  # type: ignore[has-type]
 
@@ -209,16 +190,7 @@ class MenuItem(Node):
         Args:
             children: A child or list of children to insert.
             position: Position index to insert at.
-
-        Raises:
-            ValueError: If this item has a URL (cannot have both URL and children).
         """
-        if self.has_url:
-            raise ValueError(
-                f"MenuItem '{self.name}' has a URL and cannot have children. "
-                f"Menu items must be EITHER a link OR a container, not both."
-            )
-
         if not isinstance(children, list):
             children = [children]
 
@@ -234,14 +206,8 @@ class MenuItem(Node):
             named: The name of the existing child after which to insert.
 
         Raises:
-            ValueError: If no child with specified name exists or if this item has a URL.
+            ValueError: If no child with the specified name exists.
         """
-        if self.has_url:
-            raise ValueError(
-                f"MenuItem '{self.name}' has a URL and cannot have children. "
-                f"Menu items must be EITHER a link OR a container, not both."
-            )
-
         existing_child = self.get(named)
         if existing_child:
             children_list = list(self.children)
@@ -347,13 +313,10 @@ class MenuItem(Node):
         if processed.has_url:
             processed.url = processed.resolve_url(**kwargs)
             if not processed.url:
-                # Parents without a resolvable URL still show via their children;
-                # leaf nodes with no URL have nothing left to display.
-                if not processed.has_children:
-                    processed.visible = False
-                    return processed
-            else:
-                processed.match_url()
+                # A link that cannot be resolved hides the item, children included.
+                processed.visible = False
+                return processed
+            processed.match_url()
 
         children_to_process = getattr(
             processed, "_original_children", processed.children
