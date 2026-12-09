@@ -9,6 +9,8 @@ Releases before v0.5.0 predate this file. Their notes are on the
 
 ## [Unreleased]
 
+## [v0.4.7] - 2026-12-09
+
 ### Added
 
 - A `MenuItem` can have a `view_name` or `url` and `children` at the same time, so a group's
