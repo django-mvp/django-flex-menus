@@ -11,6 +11,13 @@ Releases before v0.5.0 predate this file. Their notes are on the
 
 ### Added
 
+- A `MenuItem` can have a `view_name` or `url` and `children` at the same time, so a group's
+  heading can open a page of its own while its children are shown or hidden separately. Building
+  such an item no longer raises `ValueError`, and neither do `append()`, `extend()`, `insert()`
+  and `insert_after()` on an item with a link. The link resolves as for any link and the children
+  are processed as for any group. An item with a link stays visible when all its children are
+  hidden, while an item without one is still hidden then. `selected` is true on the item's own
+  page and on any page under it.
 - Django 6.1 is supported, and tested on every change alongside 5.2 and 6.0.
 
 ### Changed

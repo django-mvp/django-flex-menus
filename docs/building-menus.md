@@ -119,7 +119,7 @@ MenuItem(
 
 ### Parent Nodes
 
-Parent nodes are menu items that have children but no URL. They create sub-menus that can be rendered as dropdowns, collapsibles, or other navigation structures depending on your renderer.
+Parent nodes are menu items that have children. They create sub-menus that can be rendered as dropdowns, collapsibles, or other navigation structures depending on your renderer. A parent with no URL of its own is only a heading for its children. Give it a `view_name` or `url` as well and it is a link too, see [Parents that are also links](#parents-that-are-also-links).
 
 ```python
 MenuItem(
@@ -144,8 +144,28 @@ MenuItem(
 
 :::{note}
 - Menus can be nested as deep as you like, however, the renderer must be able to handle this.
-- You cannot create an item with both a URL and children. This raises `ValueError`.
+- An item may have both a URL and children. See [Parents that are also links](#parents-that-are-also-links).
 :::
+
+#### Parents that are also links
+
+A collapsible group often has a page of its own: the heading opens that page, and a separate toggle shows or hides the pages under it. Give the item a `view_name` or `url` along with its `children`:
+
+```python
+MenuItem(
+    name="products",
+    view_name="products:index",
+    children=[
+        MenuItem(name="laptops", view_name="products:category"),
+        MenuItem(name="phones", view_name="products:category"),
+    ],
+)
+```
+
+The URL resolves as it does for any link, and the children are processed as they are for any parent. The rules that follow from that:
+
+- **Visibility.** An item with no URL of its own is hidden when none of its children are visible. An item with a URL stays visible when all its children are hidden, and the renderer treats it as a leaf. An item whose URL cannot be resolved is hidden, whatever its children.
+- **Selection.** `selected` is true when the item's own page is the current page, and when any page under it is current.
 
 ### Special Nodes
 
