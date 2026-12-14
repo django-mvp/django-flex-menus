@@ -9,6 +9,10 @@ Releases before v0.5.0 predate this file. Their notes are on the
 
 ## [Unreleased]
 
+### Changed
+
+- The documentation is built with sphinx-daisyui 0.4.
+
 ## [v0.4.7] - 2026-12-09
 
 ### Added
