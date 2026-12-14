@@ -765,7 +765,7 @@ wheels = [
 [[package]]
 name = "fairdm-docs"
 version = "0.0.2"
-source = { git = "https://github.com/FAIR-DM/fairdm-docs#7ede0db8726d45696fd8bf246142aaffafdabebe" }
+source = { git = "https://github.com/FAIR-DM/fairdm-docs#1449801bd477bae5773d47ae49a9db2f98847c07" }
 dependencies = [
     { name = "docutils" },
     { name = "jinja2" },
@@ -2076,7 +2076,7 @@ wheels = [
 
 [[package]]
 name = "sphinx-daisyui"
-version = "0.3.0"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docutils" },
@@ -2085,9 +2085,9 @@ dependencies = [
     { name = "sphinx" },
     { name = "sphinxcontrib-serializinghtml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/93/32/9735841cbe075de6ad48300d36bd20de3a90e491680854acb2b7095cfdac/sphinx_daisyui-0.3.0.tar.gz", hash = "sha256:a4a8c2573024a14df3f4e3eebd7a9e091646b73fa727b5d423a2d1c2c2ccfd85", size = 126134, upload-time = "2026-12-04T10:36:45.829Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/17/5e/05316ef85e168b311e42772f4b9cdfdaa117f26757690f7478072d594899/sphinx_daisyui-0.4.0.tar.gz", hash = "sha256:a8a2ff98ee01bec3a5c78c92e9c1c196086d492423426a91060d050bbdee520a", size = 129253, upload-time = "2026-12-11T19:22:25.904Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b9/ca/2e5e543e42965903b06b83ee76a91c089d5b2dca8bcee8ffaf6448ee697f/sphinx_daisyui-0.3.0-py3-none-any.whl", hash = "sha256:eef61a637844904783f083292ef906e14dd0e7ceed1fde58194486c776c4bd4a", size = 126749, upload-time = "2026-12-04T10:36:44.671Z" },
+    { url = "https://files.pythonhosted.org/packages/27/c1/a32419fff834d418ba23348717ec6813e06fdaae693b64783b46fc87ba8b/sphinx_daisyui-0.4.0-py3-none-any.whl", hash = "sha256:eb9582a88759cffc6eecbc6f9caba2177dff54a2fe06940e36deb07b5df72021", size = 129886, upload-time = "2026-12-11T19:22:24.797Z" },
 ]
 
 [[package]]
