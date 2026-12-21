@@ -14,12 +14,12 @@ on:
   # No paths filter on pull_request: these checks are ruleset-required, and a
   # path-filtered required check never reports on out-of-scope PRs, blocking merge.
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 jobs:
   call-build:
-    uses: django-mvp/shared/.github/workflows/build.yml@v0.6.0
+    uses: django-mvp/shared/.github/workflows/build.yml@v0.8.0
     with:
       source-dir: flex_menu
     secrets: inherit
