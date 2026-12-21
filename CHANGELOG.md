@@ -12,6 +12,7 @@ Releases before v0.5.0 predate this file. Their notes are on the
 ### Changed
 
 - The documentation is built with sphinx-daisyui 0.4.
+- The documentation is built with fairdm-docs at cd91a2e, its latest commit
 
 ## [v0.4.7] - 2026-12-09
 
