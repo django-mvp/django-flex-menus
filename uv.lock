@@ -559,7 +559,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "mvp-shared", extras = ["dev", "test"], git = "https://github.com/django-mvp/shared.git?tag=v0.7.0" }]
+dev = [{ name = "mvp-shared", extras = ["dev", "test"], git = "https://github.com/django-mvp/shared.git?tag=v0.8.0" }]
 docs = [{ name = "fairdm-docs", git = "https://github.com/FAIR-DM/fairdm-docs" }]
 
 [[package]]
@@ -764,8 +764,8 @@ wheels = [
 
 [[package]]
 name = "fairdm-docs"
-version = "0.0.3"
-source = { git = "https://github.com/FAIR-DM/fairdm-docs#cd91a2ebbdbd9d94fdbf08409c7724312f6325ce" }
+version = "0.0.4"
+source = { git = "https://github.com/FAIR-DM/fairdm-docs#08ce9ee2c51e03c44b2d2cbc5756bbd1f67bdf53" }
 dependencies = [
     { name = "docutils" },
     { name = "jinja2" },
@@ -1233,8 +1233,8 @@ wheels = [
 
 [[package]]
 name = "mvp-shared"
-version = "0.7.0"
-source = { git = "https://github.com/django-mvp/shared.git?tag=v0.7.0#9b55ba4d6c387eece72d817381f6f561578f4c92" }
+version = "0.8.0"
+source = { git = "https://github.com/django-mvp/shared.git?tag=v0.8.0#212109a53f9cc55c6cfbb4c8ea07ece9b05fabe3" }
 
 [package.optional-dependencies]
 dev = [
@@ -2076,7 +2076,7 @@ wheels = [
 
 [[package]]
 name = "sphinx-daisyui"
-version = "0.4.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docutils" },
@@ -2085,9 +2085,9 @@ dependencies = [
     { name = "sphinx" },
     { name = "sphinxcontrib-serializinghtml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/17/5e/05316ef85e168b311e42772f4b9cdfdaa117f26757690f7478072d594899/sphinx_daisyui-0.4.0.tar.gz", hash = "sha256:a8a2ff98ee01bec3a5c78c92e9c1c196086d492423426a91060d050bbdee520a", size = 129253, upload-time = "2026-12-11T19:22:25.904Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/83/71/2cec0e435c36b0eae914539e9156243471e8a371dc7ea224b409941cf0dd/sphinx_daisyui-0.6.0.tar.gz", hash = "sha256:22f7705a192dea117b18d53c8156c1b9891bb6ad21539d8024c429ce7e4b113b", size = 134322, upload-time = "2026-12-16T20:29:29.103Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/27/c1/a32419fff834d418ba23348717ec6813e06fdaae693b64783b46fc87ba8b/sphinx_daisyui-0.4.0-py3-none-any.whl", hash = "sha256:eb9582a88759cffc6eecbc6f9caba2177dff54a2fe06940e36deb07b5df72021", size = 129886, upload-time = "2026-12-11T19:22:24.797Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/57/5333715251d10b4805849714687b772ef432270b5a3944df75176620044f/sphinx_daisyui-0.6.0-py3-none-any.whl", hash = "sha256:65b1e063f6e9e4d5932e40028d8d83533eeda4438486a674d73724a78f2a1132", size = 135601, upload-time = "2026-12-16T20:29:27.49Z" },
 ]
 
 [[package]]
