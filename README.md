@@ -137,7 +137,7 @@ FLEX_MENUS = {
     "renderers": {
         "navbar": "myapp.renderers.NavbarRenderer",
     },
-    # Used when {% render_menu %} is given no renderer
+    # Used by {% render_item %} and get_renderer() when given no renderer
     "default_renderer": "navbar",
     # Whether unresolvable destinations are logged. Defaults to DEBUG.
     "log_url_failures": False,
@@ -152,7 +152,7 @@ render, so keep visibility checks cheap: they run for every item, on every reque
 
 ## Documentation
 
-Full documentation, including the renderer API and how to write your own, is at
+Full documentation, with a guide for each feature and a reference for the settings, the template tags, the command, the menu classes and every check, is at
 <https://django-mvp.github.io/django-flex-menus/>.
 
 ## Contributing

@@ -391,37 +391,9 @@ MenuItem(
 )
 ```
 
-## Check Function Reference
+## Check function reference
 
-### User Status
-- `user_is_authenticated(request)` - User logged in
-- `user_is_anonymous(request)` - User not logged in
-- `user_is_staff(request)` - User has staff status
-- `user_is_superuser(request)` - User has superuser status
-- `user_is_active(request)` - User account active
-
-### Groups
-- `user_in_any_group(*groups)` - User in at least one group
-- `user_in_all_groups(*groups)` - User in all groups
-
-### Permissions
-- `has_any_permission(*perms)` - User has at least one permission
-- `has_all_permissions(*perms)` - User has all permissions
-
-### Request
-- `is_ajax(request)` - AJAX request
-- `is_secure(request)` - HTTPS request
-- `method_is(*methods)` - HTTP method matches
-
-### Attributes
-- `user_attribute_equals(attr, value)` - User attribute equals value
-
-### Combinators
-- `combine_checks(*checks, operator='and')` - Combine multiple checks
-- `negate_check(check)` - Invert check result
-
-### Other
-- `debug_mode_only(request)` - Show only when DEBUG=True
+Every built-in check, with its arguments, is in the [checks reference](../reference/checks.md).
 
 ## Best Practices
 
