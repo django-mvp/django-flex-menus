@@ -1026,3 +1026,93 @@ class TestMenuClass:
         assert found is NavMenu
 
         NavMenu.parent = None
+
+
+class DropdownItem(MenuItem):
+    """An item a dropdown accepts."""
+
+
+class SpecialDropdownItem(DropdownItem):
+    """A subclass of an accepted item."""
+
+
+class SidebarItem(MenuItem):
+    """An item a dropdown does not accept."""
+
+
+class Dropdown(MenuItem):
+    """A menu item class that accepts only dropdown items as children."""
+
+    allowed_children = (DropdownItem,)
+
+
+class TestAllowedChildren:
+    """A menu item class can limit which classes its children may be."""
+
+    @pytest.fixture
+    def detach(self):
+        """Detach every item a test attached to the global root."""
+        attached = []
+        yield attached.append
+        for item in attached:
+            item.parent = None
+
+    def test_any_child_is_allowed_by_default(self, detach):
+        parent = MenuItem("allowed_open", children=[SidebarItem("a")])
+        detach(parent)
+
+        assert [child.name for child in parent.children] == ["a"]
+
+    def test_an_allowed_child_and_a_subclass_of_one_are_accepted(self, detach):
+        menu = Dropdown(
+            "allowed_dropdown",
+            children=[DropdownItem("a"), SpecialDropdownItem("b")],
+        )
+        detach(menu)
+
+        assert [child.name for child in menu.children] == ["a", "b"]
+
+    def test_a_child_of_another_class_is_refused_at_construction(self):
+        with pytest.raises(TypeError, match="SidebarItem") as error:
+            Dropdown("allowed_refused", children=[SidebarItem("x")])
+
+        assert "DropdownItem" in str(error.value)
+        assert root.get("allowed_refused") is None
+
+    @pytest.mark.parametrize("method", ["append", "extend", "insert", "insert_after"])
+    def test_a_child_of_another_class_is_refused_when_added(self, detach, method):
+        menu = Dropdown("allowed_adding", children=[DropdownItem("a")])
+        stranger = SidebarItem("allowed_stranger")
+        detach(menu)
+        detach(stranger)
+        add = {
+            "append": lambda: menu.append(stranger),
+            "extend": lambda: menu.extend([stranger]),
+            "insert": lambda: menu.insert(stranger, 0),
+            "insert_after": lambda: menu.insert_after(stranger, "a"),
+        }[method]
+
+        with pytest.raises(TypeError, match="SidebarItem"):
+            add()
+
+        assert [child.name for child in menu.children] == ["a"]
+        assert stranger.parent is root
+
+    def test_a_list_is_accepted_as_well_as_a_tuple(self, detach):
+        class Listed(MenuItem):
+            allowed_children = [DropdownItem]
+
+        with pytest.raises(TypeError):
+            Listed("allowed_listed", children=[SidebarItem("x")])
+        menu = Listed("allowed_listed_ok", children=[DropdownItem("y")])
+        detach(menu)
+
+        assert [child.name for child in menu.children] == ["y"]
+
+    def test_a_restricted_menu_still_processes(self, detach):
+        menu = Dropdown("allowed_processed", children=[DropdownItem("a", url="/a/")])
+        detach(menu)
+
+        processed = menu.process(RequestFactory().get("/"))
+
+        assert [child.name for child in processed.visible_children] == ["a"]
