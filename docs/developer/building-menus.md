@@ -167,6 +167,38 @@ The URL resolves as it does for any link, and the children are processed as they
 - **Visibility.** An item with no URL of its own is hidden when none of its children are visible. An item with a URL stays visible when all its children are hidden, and the renderer treats it as a leaf. An item whose URL cannot be resolved is hidden, whatever its children.
 - **Selection.** `selected` is true when the item's own page is the current page, and when any page under it is current.
 
+#### Limiting which children an item accepts
+
+A menu class whose template only knows how to draw certain items can say so. Set
+`allowed_children` on the class to a tuple of the classes its children may be:
+
+```python
+from flex_menu import MenuItem
+
+
+class DropdownItem(MenuItem):
+    pass
+
+
+class Dropdown(MenuItem):
+    allowed_children = (DropdownItem,)
+
+
+account = Dropdown(
+    name="account",
+    children=[
+        DropdownItem(name="profile", view_name="user:profile"),
+        DropdownItem(name="logout", view_name="auth:logout"),
+    ],
+)
+```
+
+A subclass of an allowed class is allowed too. Any other child raises `TypeError`, naming the
+parent, the child and the classes allowed, as soon as it is added: in `children=` at
+construction, and through `append`, `extend`, `insert`, `insert_after` or setting a child's
+`parent`. The tree is left as it was, and the refused item keeps the parent it had. An item
+whose `allowed_children` is `None`, the default, accepts any child.
+
 ### Special Nodes
 
 It is easy to create "visual only" node types (for dividers, headings, etc.) by not providing a `url` or `view_name`. However, your render will need to know how to handle these. You can do this via the `get_template` method of the renderer class or in the template itself.

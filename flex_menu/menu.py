@@ -71,6 +71,13 @@ class MenuItem(Node):
         request: The current request, set on the copy ``process()`` returns.
     """
 
+    #: The classes a child of this item may be, or ``None`` for any class. A
+    #: subclass of an allowed class is allowed too. Adding any other child raises
+    #: ``TypeError``, at construction and through every way of adding one.
+    allowed_children: tuple[type["MenuItem"], ...] | list[type["MenuItem"]] | None = (
+        None
+    )
+
     request: WSGIRequest | None
     _processed_children: list["MenuItem"]
     _original_children: tuple["MenuItem", ...]
@@ -93,6 +100,11 @@ class MenuItem(Node):
         elif parent is _NO_PARENT:
             parent = None
 
+        for child in children or []:
+            self.refuse_child(
+                f"{type(self).__name__} {name!r}", self.allowed_children, child
+            )
+
         super().__init__(name, parent=parent, children=children, **kwargs)
 
         self.view_name = view_name
@@ -107,6 +119,52 @@ class MenuItem(Node):
         self.url: str | None = None
         self.request: WSGIRequest | None = None
         self._processed_children: list[MenuItem] = []
+
+    @staticmethod
+    def refuse_child(parent_label: str, allowed, child: "MenuItem") -> None:
+        """Raise unless ``child`` is an instance of one of the ``allowed`` classes.
+
+        Args:
+            parent_label: The parent as the message names it, its class and name.
+            allowed: The parent's ``allowed_children``, or ``None`` for any class.
+            child: The item about to become a child.
+
+        Raises:
+            TypeError: ``allowed`` names classes and ``child`` is an instance of none.
+        """
+        if allowed is None or isinstance(child, tuple(allowed)):
+            return
+        names = ", ".join(cls.__name__ for cls in allowed)
+        raise TypeError(
+            f"{parent_label} accepts only children of {names}; "
+            f"{type(child).__name__} {child.name!r} is not one."
+        )
+
+    @property
+    def parent(self):
+        """The item this one is a child of, or ``None``."""
+        return Node.parent.fget(self)
+
+    @parent.setter
+    def parent(self, value):
+        """Attach this item to ``value``, first checking ``value.allowed_children``.
+
+        The check runs before anything moves, so an item that is refused keeps the
+        parent it had. Every way of adding a child ends here.
+
+        Args:
+            value: The new parent, or ``None`` to detach this item.
+
+        Raises:
+            TypeError: ``value.allowed_children`` leaves out this item's class.
+        """
+        if value is not None:
+            self.refuse_child(
+                f"{type(value).__name__} {value.name!r}",
+                getattr(value, "allowed_children", None),
+                self,
+            )
+        Node.parent.fset(self, value)
 
     def __str__(self) -> str:
         """Show the menu item's name."""
@@ -169,7 +227,7 @@ class MenuItem(Node):
         Args:
             child: The child menu item to append.
         """
-        child.parent = self  # type: ignore[has-type]
+        child.parent = self
 
     def extend(self, children: list["MenuItem"]) -> None:
         """Append multiple child menu items.
@@ -178,7 +236,7 @@ class MenuItem(Node):
             children: List of child menu items to append.
         """
         for child in children:
-            child.parent = self  # type: ignore[has-type]
+            child.parent = self
 
     def insert(
         self,
@@ -235,7 +293,7 @@ class MenuItem(Node):
         if name:
             node = self.get(name)
             if node:
-                node.parent = None  # type: ignore[has-type]
+                node.parent = None
                 return node
             else:
                 raise ValueError(f"No child with name {name} found.")

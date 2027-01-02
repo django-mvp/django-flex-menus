@@ -30,6 +30,8 @@ One node: a link, a container of children, both, or neither (a heading or a divi
 | `extra_context` | A dictionary handed to the renderer's template. Put display data such as `label` and `icon` here. |
 | `**kwargs` | Stored on the item as attributes. Nothing renders them. |
 
+The class attribute `allowed_children` is a tuple of the classes a child may be, subclasses included, or `None` (the default) for any class. Adding any other child raises `TypeError`, at construction and through every method that adds one.
+
 An item with no link of its own is hidden when it has no visible children. An item with a link stays visible when all its children are hidden.
 
 ### Properties
