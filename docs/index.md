@@ -1,13 +1,20 @@
 # Django Flex Menus
 
-A flexible, developer-friendly Django package for building dynamic, context-aware navigation menus with minimal boilerplate.
+Django Flex Menus builds navigation menus from Python. You declare a menu as a tree of `Menu` and `MenuItem` objects, choose who sees each item with a check function, and draw the tree in a template with a renderer you write once. Each request gets its own processed copy of the tree, with links resolved from Django view names, static URLs or callables, invisible items removed and the current page marked. The package ships no menu templates or styles: your renderers decide the markup.
 
 ## Features
 
-- **Flexible API**: Simple `Menu` and `MenuItem` classes for building flexible tree structures using the [anytree](https://github.com/c0fec0de/anytree) API.
-- **Flexible Rendering**: Reusable class-based renderers that can be used with any menu structure.
-- **Flexible URL resolution**: Django view names, static URLs, or callable functions with automatic parameter filtering
-- **Flexible Visibility**: Show/hide items based on user permissions, authentication, request attributes, database objects.
+- [Build menus](developer/building-menus.md): links, parents, parents that are links, and items that are only headings or dividers.
+- [Change a menu after it is built](developer/manipulating-menus.md): add, insert, find and remove items, so one app can extend another's menu.
+- [Draw a menu in a template](developer/template-usage.md): the `render_menu`, `process_menu` and `render_item` tags.
+- [Show items to the right people](developer/visibility-checks.md): built-in checks for users, groups, permissions and requests, and how to combine them.
+- [Write a renderer](developer/custom-renderers.md): templates by depth, media and extra context.
+- [Use it with django-mvp](developer/with-django-mvp.md): the menus django-mvp defines with it.
+
+## Requirements
+
+- Python 3.12 or later
+- Django 5.2, 6.0 or 6.1
 
 ## Installation
 
@@ -15,88 +22,91 @@ A flexible, developer-friendly Django package for building dynamic, context-awar
 pip install django-flex-menus
 ```
 
-Add to `INSTALLED_APPS`:
-
 ```python
+# settings.py
 INSTALLED_APPS = [
-    # ...
-    'flex_menu',
+    ...,
+    "flex_menu",
 ]
+
+FLEX_MENUS = {
+    "renderers": {"navbar": "myproject.renderers.NavbarRenderer"},
+}
 ```
 
-## Quick Start
+[Getting started](developer/getting-started.md) explains each step and writes a first menu and renderer.
 
-**1. Define a menu** (e.g., in `myapp/menus.py`):
+## An example
 
 ```python
+# myapp/menus.py
 from flex_menu import Menu, MenuItem
 
-# Create main navigation
-main_nav = Menu(
+Menu(
     "main_nav",
     children=[
         MenuItem(name="home", view_name="home"),
         MenuItem(name="about", view_name="about"),
-        MenuItem(
-            name="products",
-            children=[
-                MenuItem(name="product_a", view_name="products:detail"),
-                MenuItem(name="product_b", view_name="products:detail"),
-            ],
-        ),
     ],
 )
 ```
 
-**2. Use in templates with URL parameters**:
-
-```django
-{% render_menu 'main_nav' slug="product-a" %}
-```
-
-**3. Configure renderers** (in `settings.py`):
-
-```python
-FLEX_MENUS = {
-    "renderers": {
-        "bootstrap5": "myproject.renderers.Bootstrap5NavbarRenderer",
-        "sidebar": "myproject.renderers.Bootstrap5SidebarRenderer",
-    },
-}
-```
-
-**3. Render in template**:
-
 ```django
 {% load flex_menu %}
-
-<!DOCTYPE html>
-<html>
-<head>
-    <title>My Site</title>
-</head>
-<body>
-    {% render_menu 'main_nav' renderer='bootstrap5' %}
-    <!-- CSS/JS automatically included before the menu -->
-</body>
-</html>
+{% render_menu "main_nav" renderer="navbar" %}
 ```
 
-## Documentation
+The template draws both links through your `navbar` renderer, for the user making the request.
+
+## Next steps
+
+- [Developer guide](developer/index.md): one page for each feature.
+- [Reference](reference/index.md): the settings, the template tags, the management command, the menu classes and every check.
+
+## About the project
+
+- [CONSTITUTION.md](https://github.com/django-mvp/django-flex-menus/blob/main/CONSTITUTION.md): the rules the package is built under.
+- [CHANGELOG.md](https://github.com/django-mvp/django-flex-menus/blob/main/CHANGELOG.md): what changed in each release.
+
+## Support
+
+Report a problem or ask a question in the [issue tracker](https://github.com/django-mvp/django-flex-menus/issues).
+
+## Licence
+
+MIT. See [LICENSE](https://github.com/django-mvp/django-flex-menus/blob/main/LICENSE).
 
 ```{toctree}
-:maxdepth: 2
+:hidden:
+:caption: Developer guide
+:maxdepth: 1
 
-getting-started
-building-menus
-manipulating-menus
-template-usage
-visibility-checks
-custom-renderers
+developer/index
+developer/getting-started
+developer/building-menus
+developer/manipulating-menus
+developer/template-usage
+developer/visibility-checks
+developer/custom-renderers
+developer/with-django-mvp
+```
+
+```{toctree}
+:hidden:
+:caption: Reference
+:maxdepth: 1
+
+reference/index
+reference/settings
+reference/template-tags
+reference/management-command
+reference/menu-classes
+reference/checks
 api/index
 ```
 
 ```{toctree}
+:hidden:
 :caption: Contributing
 :maxdepth: 1
 
@@ -104,7 +114,3 @@ contributing/standards/testing
 contributing/standards/code-documentation
 contributing/standards/django
 ```
-
-## License
-
-MIT License - see LICENSE file for details.

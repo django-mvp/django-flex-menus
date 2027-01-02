@@ -100,7 +100,7 @@ MenuItem(
 
 Then pass parameters in your template:
 ```django
-{% render_menu "menu_name" category="technology" slug="my-post" %}
+{% render_menu "menu_name" renderer="navbar" category="technology" slug="my-post" %}
 ```
 
 #### Callable URLs
@@ -119,7 +119,7 @@ MenuItem(
 
 ### Parent Nodes
 
-Parent nodes are menu items that have children. They create sub-menus that can be rendered as dropdowns, collapsibles, or other navigation structures depending on your renderer. A parent with no URL of its own is only a heading for its children. Give it a `view_name` or `url` as well and it is a link too, see [Parents that are also links](#parents-that-are-also-links).
+Parent nodes are menu items that have children. They create sub-menus that can be rendered as dropdowns, collapsibles, or other navigation structures depending on your renderer. A parent with no URL of its own is only a heading for its children. Give it a `view_name` or `url` as well and it is a link too, see {ref}`Parents that are also links <developer/building-menus:Parents that are also links>`.
 
 ```python
 MenuItem(
@@ -144,7 +144,7 @@ MenuItem(
 
 :::{note}
 - Menus can be nested as deep as you like, however, the renderer must be able to handle this.
-- An item may have both a URL and children. See [Parents that are also links](#parents-that-are-also-links).
+- An item may have both a URL and children. See {ref}`Parents that are also links <developer/building-menus:Parents that are also links>`.
 :::
 
 #### Parents that are also links

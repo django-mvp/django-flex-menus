@@ -343,10 +343,10 @@ Processed menus are cached per request to avoid redundant processing:
 
 ```django
 {# First call: processes menu #}
-{% render_menu 'main_nav' %}
+{% render_menu 'main_nav' renderer='navbar' %}
 
 {# Second call: uses cached result #}
-{% render_menu 'main_nav' %}
+{% render_menu 'main_nav' renderer='sidebar' %}
 ```
 
 Cache is request-scoped and thread-safe.
@@ -378,7 +378,7 @@ FLEX_MENUS = {
 If a menu doesn't exist, `render_menu` raises `TemplateSyntaxError`:
 
 ```django
-{% render_menu 'nonexistent' %}
+{% render_menu 'nonexistent' renderer='navbar' %}
 {# Raises: Menu 'nonexistent' does not exist #}
 ```
 

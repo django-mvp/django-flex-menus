@@ -154,7 +154,7 @@ MenuItem(
 Then pass the URL parameters in your template:
 ```django
 {% load flex_menu %}
-{% render_menu "main" category="tech" slug="john" %}
+{% render_menu "main" renderer="navbar" category="tech" slug="john" %}
 ```
 
 ## Next Steps
